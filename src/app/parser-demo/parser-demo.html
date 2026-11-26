@@ -1,0 +1,27 @@
+<div class="page">
+  <div class="title-row">
+    <h1>Parser</h1>
+    <mat-slide-toggle [checked]="wikidata()" (change)="wikidata.set($event.checked)">
+      Wikidata labels
+    </mat-slide-toggle>
+  </div>
+  <div class="samples" role="group" aria-label="Sample identifiers">
+    <span class="label">samples:</span>
+    @for (s of samples; track s) {
+      <button type="button" mat-button class="sample" (click)="id.set(s)">{{ s }}</button>
+    }
+  </div>
+  <iconclass-parser
+    class="parser"
+    [(id)]="id"
+    [(language)]="language"
+    [wikidata]="wikidata()"
+    (parsed)="last.set($event)"
+  />
+  @if (last(); as l) {
+    <p class="status" aria-live="polite">
+      last parsed: <code>{{ l.input }}</code> ({{ l.language }}) -
+      {{ l.isValid ? 'valid' : 'not valid' }}
+    </p>
+  }
+</div>

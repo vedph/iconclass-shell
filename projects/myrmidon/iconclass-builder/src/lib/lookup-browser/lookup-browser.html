@@ -1,0 +1,141 @@
+<div class="toolbar" role="search">
+  <mat-form-field class="text-field" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ type() === 'Key' ? 'find key' : 'find keyword' }}</mat-label>
+    <mat-icon matPrefix aria-hidden="true" class="prefix">search</mat-icon>
+    <input
+      #search
+      matInput
+      [formField]="form.text"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="type any part of the label"
+    />
+    @if (form.text().value()) {
+      <button
+        type="button"
+        matSuffix
+        mat-icon-button
+        aria-label="Clear the text"
+        (click)="clear()"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+  <mat-button-toggle
+    [checked]="relevance()"
+    (change)="relevance.set($event.source.checked)"
+    [disabled]="!form.text().value()"
+    matTooltip="Sort by relevance (best whole-word matches first) instead of by hierarchy"
+    aria-label="Sort by relevance"
+  >
+    <mat-icon>sort</mat-icon>
+    relevance
+  </mat-button-toggle>
+</div>
+
+<div class="progress">
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Searching" />
+  }
+</div>
+
+@if (error(); as e) {
+  <div class="message error" role="alert">
+    <mat-icon aria-hidden="true">error</mat-icon>
+    <span>{{ e }}</span>
+    <button type="button" mat-icon-button (click)="retry()" matTooltip="Retry" aria-label="Retry">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+}
+
+@if (expandedTerms(); as terms) {
+  <div class="message info" role="status">
+    <mat-icon aria-hidden="true">info</mat-icon>
+    <span>
+      No matches for "{{ form.text().value() }}": showing matches for
+      <strong>{{ terms.join(', ') }}</strong>
+    </span>
+  </div>
+}
+
+<div class="table-container">
+  <table mat-table [dataSource]="items()" [attr.aria-busy]="busy()" aria-label="Lookup results">
+    <!-- pick -->
+    <ng-container matColumnDef="pick">
+      <th mat-header-cell *matHeaderCellDef>
+        <span class="cdk-visually-hidden">Pick</span>
+      </th>
+      <td mat-cell *matCellDef="let e">
+        <button
+          type="button"
+          mat-icon-button
+          class="mat-primary"
+          [disabled]="disabled() || busy()"
+          [matTooltip]="'Pick ' + e.notation"
+          [attr.aria-label]="'Pick ' + e.notation + ' ' + (e.text ?? '')"
+          (click)="pick(e)"
+        >
+          <mat-icon>check_circle</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <!-- label -->
+    <ng-container matColumnDef="label">
+      <th mat-header-cell *matHeaderCellDef>label</th>
+      <td mat-cell *matCellDef="let e" class="label-cell">
+        <span>{{ e.text }}</span>
+        @if (e.type === 'Placeholder') {
+          <span class="badge tertiary" matTooltip="Pick it, then type a name">
+            <mat-icon aria-hidden="true">{{ typeInfo(e.type).icon }}</mat-icon>
+            name
+          </span>
+        }
+        @if (e.childCount) {
+          <span class="badge" [matTooltip]="e.childCount + ' entries below'">
+            {{ e.childCount }} below
+          </span>
+        }
+        @if (e.hasKeys && type() === 'Notation') {
+          <mat-icon class="keys" matTooltip="Keys can be added" aria-label="Keys can be added">key</mat-icon>
+        }
+        @if (e.textLanguage && e.textLanguage !== language()) {
+          <span class="badge lang" [matTooltip]="'Shown in ' + e.textLanguage">{{ e.textLanguage }}</span>
+        }
+        @if (e.score !== null && e.score !== undefined) {
+          <span class="score" matTooltip="Relevance score">{{ e.score.toFixed(2) }}</span>
+        }
+      </td>
+    </ng-container>
+
+    <!-- notation -->
+    <ng-container matColumnDef="notation">
+      <th mat-header-cell *matHeaderCellDef>ID</th>
+      <td mat-cell *matCellDef="let e">
+        <code class="mono">{{ e.notation }}</code>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns" (dblclick)="pick(row)"></tr>
+    <tr class="mat-mdc-no-data-row" *matNoDataRow>
+      <td class="empty" [attr.colspan]="columns.length">
+        @if (!busy() && !error()) {
+          {{ form.text().value() ? 'No matches' : 'Nothing to add here' }}
+        }
+      </td>
+    </tr>
+  </table>
+</div>
+
+<mat-paginator
+  [length]="page()?.total ?? 0"
+  [pageIndex]="pageNumber() - 1"
+  [pageSize]="currentPageSize()"
+  [pageSizeOptions]="pageSizeOptions()"
+  [showFirstLastButtons]="true"
+  (page)="onPage($event)"
+  aria-label="Select page of results"
+/>

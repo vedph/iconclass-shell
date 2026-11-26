@@ -29,16 +29,14 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.scss"
-            ]
+            "styles": ["src/styles.scss"]
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
+                  "maximumWarning": "800kB",
                   "maximumError": "1MB"
                 },
                 {
@@ -71,6 +69,122 @@
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "@myrmidon/iconclass-api": {
+      "projectType": "library",
+      "root": "projects/myrmidon/iconclass-api",
+      "sourceRoot": "projects/myrmidon/iconclass-api",
+      "prefix": "iconclass",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/myrmidon/iconclass-api/tsconfig.lib.json",
+            "outputPath": "dist/myrmidon/iconclass-api"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/myrmidon/iconclass-api/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@myrmidon/iconclass-ui": {
+      "projectType": "library",
+      "root": "projects/myrmidon/iconclass-ui",
+      "sourceRoot": "projects/myrmidon/iconclass-ui",
+      "prefix": "iconclass",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/myrmidon/iconclass-ui/tsconfig.lib.json",
+            "outputPath": "dist/myrmidon/iconclass-ui"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/myrmidon/iconclass-ui/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@myrmidon/iconclass-builder": {
+      "projectType": "library",
+      "root": "projects/myrmidon/iconclass-builder",
+      "sourceRoot": "projects/myrmidon/iconclass-builder",
+      "prefix": "iconclass",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/myrmidon/iconclass-builder/tsconfig.lib.json",
+            "outputPath": "dist/myrmidon/iconclass-builder"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/myrmidon/iconclass-builder/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "@myrmidon/iconclass-parser": {
+      "projectType": "library",
+      "root": "projects/myrmidon/iconclass-parser",
+      "sourceRoot": "projects/myrmidon/iconclass-parser",
+      "prefix": "iconclass",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/myrmidon/iconclass-parser/tsconfig.lib.json",
+            "outputPath": "dist/myrmidon/iconclass-parser"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/myrmidon/iconclass-parser/tsconfig.spec.json"
+          }
         }
       }
     }

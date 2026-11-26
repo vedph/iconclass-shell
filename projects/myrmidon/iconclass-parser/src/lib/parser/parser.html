@@ -1,0 +1,112 @@
+<form
+  class="toolbar"
+  [formRoot]="form"
+  role="search"
+  aria-label="Parse an Iconclass identifier"
+>
+  <mat-form-field
+    class="id-field"
+    subscriptSizing="dynamic"
+    appearance="outline"
+  >
+    <mat-label>Iconclass identifier</mat-label>
+    <input
+      matInput
+      [formField]="form.id"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="e.g. 25F23(LION)(+12)"
+    />
+    @if (form.id().value()) {
+      <button
+        type="button"
+        matSuffix
+        mat-icon-button
+        aria-label="Clear the identifier"
+        (click)="clear()"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+    @if (form.id().touched() && form.id().invalid()) {
+      <mat-hint class="error" role="alert">{{
+        form.id().errors()[0].message
+      }}</mat-hint>
+    }
+  </mat-form-field>
+  <button
+    type="submit"
+    mat-icon-button
+    class="mat-primary"
+    [disabled]="form.id().invalid() || busy()"
+    matTooltip="Parse (Enter)"
+    aria-label="Parse the identifier"
+  >
+    <mat-icon>play_arrow</mat-icon>
+  </button>
+  <iconclass-language-picker [(language)]="language" />
+</form>
+
+<div class="progress">
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Parsing" />
+  }
+</div>
+
+<div class="result" aria-live="polite">
+  @if (error(); as e) {
+    <div class="message error" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ e }}</span>
+      <button
+        type="button"
+        mat-icon-button
+        (click)="retry()"
+        matTooltip="Retry"
+        aria-label="Retry"
+      >
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  } @else if (result(); as r) {
+    @if (r.error) {
+      <div class="message error" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <span>{{ r.error }}</span>
+      </div>
+    }
+    @if (r.notations.length > 1) {
+      <iconclass-notation-view
+        class="compound"
+        [notation]="r.notation"
+        [text]="r.text"
+        [invalid]="!r.isValid"
+      />
+    }
+    @for (n of r.notations; track $index) {
+      <section class="notation" [attr.aria-label]="'Notation ' + n.notation">
+        @if (r.notations.length > 1) {
+          <span class="part">part {{ $index + 1 }}/{{ r.notations.length }}</span>
+        }
+        <iconclass-notation-view
+          [notation]="n.notation"
+          [text]="n.text"
+          [invalid]="!n.isValid"
+        />
+        @if (n.error) {
+          <div class="message error" role="alert">
+            <mat-icon aria-hidden="true">error</mat-icon>
+            <span>{{ n.error }}</span>
+          </div>
+        }
+        <iconclass-segment-list
+          class="segments"
+          [segments]="n.segments"
+          [language]="r.language"
+        />
+      </section>
+    }
+  } @else if (!busy()) {
+    <p class="hint">Enter an Iconclass identifier and press Enter to parse it.</p>
+  }
+</div>

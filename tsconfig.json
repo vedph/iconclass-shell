@@ -3,6 +3,12 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
+    "paths": {
+      "@myrmidon/iconclass-api": ["./dist/myrmidon/iconclass-api"],
+      "@myrmidon/iconclass-builder": ["./dist/myrmidon/iconclass-builder"],
+      "@myrmidon/iconclass-parser": ["./dist/myrmidon/iconclass-parser"],
+      "@myrmidon/iconclass-ui": ["./dist/myrmidon/iconclass-ui"]
+    },
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,
     "noImplicitReturns": true,
@@ -26,6 +32,30 @@
     },
     {
       "path": "./tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/myrmidon/iconclass-api/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/myrmidon/iconclass-api/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/myrmidon/iconclass-ui/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/myrmidon/iconclass-ui/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/myrmidon/iconclass-builder/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/myrmidon/iconclass-builder/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/myrmidon/iconclass-parser/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/myrmidon/iconclass-parser/tsconfig.spec.json"
     }
   ]
 }

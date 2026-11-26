@@ -1,0 +1,82 @@
+<div class="table-container">
+  <table mat-table [dataSource]="segments()" aria-label="Notation segments">
+    <!-- actions -->
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>
+        <span class="cdk-visually-hidden">Actions</span>
+      </th>
+      <td mat-cell *matCellDef="let s; let i = index">
+        @if (i >= minDeletableIndex()) {
+          <button
+            type="button"
+            mat-icon-button
+            class="mat-warn"
+            [disabled]="disabled()"
+            [matTooltip]="'Delete ' + s.notation + ' and the segments after it'"
+            [attr.aria-label]="'Delete segment ' + s.notation + ' and the segments after it'"
+            (click)="onDelete(i, s)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        }
+      </td>
+    </ng-container>
+
+    <!-- type -->
+    <ng-container matColumnDef="type">
+      <th mat-header-cell *matHeaderCellDef>type</th>
+      <td mat-cell *matCellDef="let s">
+        <span class="type" [class]="'type-' + s.type">
+          <mat-icon aria-hidden="true">{{ typeInfo(s.type).icon }}</mat-icon>
+          <span>{{ typeInfo(s.type).label }}</span>
+        </span>
+        @if (s.isFreeValue) {
+          <span class="badge" matTooltip="Value not in the official list">free</span>
+        }
+        @if (s.isVariant) {
+          <span class="badge" matTooltip="Variant step (doubled letter)">variant</span>
+        }
+      </td>
+    </ng-container>
+
+    <!-- step -->
+    <ng-container matColumnDef="step">
+      <th mat-header-cell *matHeaderCellDef>step</th>
+      <td mat-cell *matCellDef="let s">
+        <code class="mono">{{ s.step }}</code>
+      </td>
+    </ng-container>
+
+    <!-- code -->
+    <ng-container matColumnDef="code">
+      <th mat-header-cell *matHeaderCellDef>code</th>
+      <td mat-cell *matCellDef="let s">
+        <code class="mono" [matTooltip]="s.notation">{{ s.code }}</code>
+      </td>
+    </ng-container>
+
+    <!-- label -->
+    <ng-container matColumnDef="label">
+      <th mat-header-cell *matHeaderCellDef>label</th>
+      <td mat-cell *matCellDef="let s" class="label-cell">
+        <span>{{ s.text }}</span>
+        @if (s.valueLabel && s.valueLabel !== s.value) {
+          <span class="value-label">{{ s.value }} = {{ s.valueLabel }}</span>
+        }
+        @if (isFallback(s)) {
+          <span
+            class="badge lang"
+            [matTooltip]="'Text not available in ' + language() + ': shown in ' + s.textLanguage"
+            >{{ s.textLanguage }}</span
+          >
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns(); sticky: true"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+    <tr class="mat-mdc-no-data-row" *matNoDataRow>
+      <td class="empty" [attr.colspan]="columns().length">No segments</td>
+    </tr>
+  </table>
+</div>

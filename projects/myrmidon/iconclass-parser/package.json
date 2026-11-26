@@ -1,0 +1,29 @@
+{
+  "name": "@myrmidon/iconclass-parser",
+  "version": "0.0.1",
+  "description": "Iconclass - ID parser component.",
+  "keywords": [
+    "Iconclass"
+  ],
+  "homepage": "https://github.com/vedph/iconclass-shell",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vedph/iconclass-shell"
+  },
+  "author": {
+    "name": "Daniele Fusi"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/material": "^22.3.0",
+    "@myrmidon/iconclass-api": "^0.0.1",
+    "@myrmidon/iconclass-ui": "^0.0.1",
+    "rxjs": "^7.8.0"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  }
+}

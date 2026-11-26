@@ -1,0 +1,111 @@
+<div class="page">
+  <section class="main" aria-labelledby="builder-title">
+    <div class="title-row">
+      <h1 id="builder-title">Builder</h1>
+      <span class="spacer"></span>
+      <button
+        type="button"
+        mat-icon-button
+        [attr.aria-expanded]="settingsOpen()"
+        aria-controls="builder-settings"
+        [matTooltip]="settingsOpen() ? 'Hide settings' : 'Show settings'"
+        [attr.aria-label]="settingsOpen() ? 'Hide settings' : 'Show settings'"
+        (click)="settingsOpen.set(!settingsOpen())"
+      >
+        <mat-icon>{{ settingsOpen() ? 'right_panel_close' : 'tune' }}</mat-icon>
+      </button>
+    </div>
+    <iconclass-builder
+      class="builder"
+      [(id)]="id"
+      [(language)]="language"
+      [hasAccept]="settings().hasAccept"
+      [sort]="settings().sort"
+      [expandRefs]="settings().expandRefs"
+      [wikidata]="settings().wikidata"
+      [shortcuts]="settings().shortcuts"
+      [pageSize]="settings().pageSize"
+      [debounceMs]="settings().debounceMs"
+      (idAccept)="onAccept($event)"
+    />
+  </section>
+
+  @if (settingsOpen()) {
+    <aside id="builder-settings" class="side" aria-label="Builder settings">
+      <section class="panel">
+        <h2>Settings</h2>
+        <div class="settings">
+          <mat-slide-toggle [formField]="settingsForm.hasAccept">accept button</mat-slide-toggle>
+          <mat-slide-toggle [formField]="settingsForm.shortcuts">
+            shortcuts (Alt+Shift+W/K/N)
+          </mat-slide-toggle>
+          <mat-slide-toggle [formField]="settingsForm.expandRefs">thesaurus expansion</mat-slide-toggle>
+          <mat-slide-toggle [formField]="settingsForm.wikidata">Wikidata labels</mat-slide-toggle>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>initial sort</mat-label>
+            <mat-select [formField]="settingsForm.sort">
+              <mat-option value="Hierarchy">hierarchy</mat-option>
+              <mat-option value="Relevance">relevance</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>page size</mat-label>
+            <mat-select [formField]="settingsForm.pageSize">
+              @for (n of [10, 20, 50]; track n) {
+                <mat-option [value]="n">{{ n }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>debounce (ms)</mat-label>
+            <input matInput type="number" [formField]="settingsForm.debounceMs" />
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Start from</h2>
+        <form class="start" [formRoot]="startForm">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>identifier</mat-label>
+            <input matInput [formField]="startForm.id" autocomplete="off" spellcheck="false" />
+          </mat-form-field>
+          <button type="submit" mat-stroked-button [disabled]="!startForm.id().value().trim()">
+            <mat-icon>play_arrow</mat-icon>
+            start
+          </button>
+        </form>
+        <div class="samples">
+          @for (s of samples; track s) {
+            <button type="button" mat-button class="sample" (click)="setSample(s)">{{ s }}</button>
+          }
+        </div>
+      </section>
+
+      <section class="panel" aria-live="polite">
+        <h2>Bound values</h2>
+        <dl>
+          <dt>id</dt>
+          <dd><code>{{ id() || '-' }}</code></dd>
+          <dt>language</dt>
+          <dd>{{ language() }}</dd>
+        </dl>
+        <h2>Accepted</h2>
+        @if (accepted(); as a) {
+          <dl>
+            <dt>id</dt>
+            <dd><code>{{ a.id }}</code></dd>
+            <dt>text ({{ a.language }})</dt>
+            <dd>{{ a.text }}</dd>
+          </dl>
+          <details>
+            <summary>parse result</summary>
+            <pre>{{ a.parsed | json }}</pre>
+          </details>
+        } @else {
+          <p class="hint">Build an identifier and click accept.</p>
+        }
+      </section>
+    </aside>
+  }
+</div>

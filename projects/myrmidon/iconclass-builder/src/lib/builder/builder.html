@@ -1,0 +1,164 @@
+<!-- toolbar -->
+<div class="toolbar" role="toolbar" aria-label="Builder">
+  <button
+    type="button"
+    mat-icon-button
+    class="mat-warn"
+    [disabled]="!started() || busy()"
+    matTooltip="Reset to the root class"
+    aria-label="Reset to the root class"
+    (click)="reset()"
+  >
+    <mat-icon>restart_alt</mat-icon>
+  </button>
+
+  <mat-form-field class="root-field" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>root class</mat-label>
+    <mat-select
+      [value]="root()"
+      (valueChange)="onRootChange($event)"
+      [disabled]="started() || !roots().length"
+    >
+      @for (r of roots(); track r.notation) {
+        <mat-option [value]="r.notation">{{ r.notation }} {{ r.text }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <div class="add-buttons">
+    @for (m of modeKeys; track m) {
+      <button
+        type="button"
+        mat-stroked-button
+        [class.active]="editing() === m"
+        [disabled]="!canAdd(m) || busy()"
+        [matTooltip]="'Add ' + modes[m].label + ' (' + modes[m].shortcut + ')'"
+        [attr.aria-keyshortcuts]="shortcuts() ? modes[m].shortcut : null"
+        [attr.aria-pressed]="editing() === m"
+        (click)="startAdding(m)"
+      >
+        <mat-icon>{{ modes[m].icon }}</mat-icon>
+        {{ modes[m].label }}
+      </button>
+    }
+  </div>
+
+  <span class="spacer"></span>
+
+  @if (hasAccept()) {
+    <button
+      type="button"
+      mat-flat-button
+      [disabled]="!parsed()?.isValid || !!error() || busy()"
+      matTooltip="Accept this identifier"
+      (click)="accept()"
+    >
+      <mat-icon>check</mat-icon>
+      accept
+    </button>
+  }
+
+  <iconclass-language-picker [(language)]="language" [disabled]="started() || busy()" />
+</div>
+
+<div class="progress">
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+  }
+</div>
+
+<!-- ID being built -->
+<div class="current" aria-live="polite">
+  <iconclass-notation-view
+    [notation]="shown()?.notation ?? id()"
+    [text]="shown()?.text"
+    [invalid]="!!error()"
+    placeholder="Pick a root class"
+  />
+</div>
+
+@if (error(); as e) {
+  <div class="message error" role="alert">
+    <mat-icon aria-hidden="true">error</mat-icon>
+    <span>{{ e }}</span>
+    <button type="button" mat-icon-button (click)="retry()" matTooltip="Retry" aria-label="Retry">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+}
+
+<!-- segments -->
+<iconclass-segment-list
+  class="segments"
+  [class.shrunk]="!!editing()"
+  [segments]="shown()?.segments ?? []"
+  [language]="language()"
+  [deletable]="true"
+  [disabled]="busy()"
+  (segmentDelete)="onSegmentDelete($event)"
+/>
+
+<!-- editor -->
+<section class="editor" [class.open]="!!editing()">
+  <h3 class="editor-header">
+    <button
+      type="button"
+      class="editor-toggle"
+      [attr.aria-expanded]="!!editing()"
+      aria-controls="iconclass-builder-editor"
+      [disabled]="!editing() && !(options().notation || options().key || options().name)"
+      (click)="toggleEditor()"
+    >
+      @if (editing(); as m) {
+        <mat-icon aria-hidden="true">{{ modes[m].icon }}</mat-icon>
+        <span>
+          @switch (m) {
+            @case ('Notation') {
+              Add keyword to <code>{{ id() }}</code>
+            }
+            @case ('Key') {
+              Add key to <code>{{ id() }}</code>
+            }
+            @case ('Name') {
+              Named entity for <code>{{ id() }}</code>
+            }
+          }
+        </span>
+      } @else {
+        <mat-icon aria-hidden="true">add</mat-icon>
+        <span>Add a segment</span>
+      }
+      <span class="spacer"></span>
+      <mat-icon aria-hidden="true">{{ editing() ? 'expand_more' : 'expand_less' }}</mat-icon>
+    </button>
+  </h3>
+  @if (editing(); as m) {
+    <div id="iconclass-builder-editor" class="editor-body">
+      @switch (m) {
+        @case ('Name') {
+          <iconclass-name-editor
+            [notation]="id()"
+            [placeholderText]="placeholderText()"
+            (nameAccept)="onNameAccept($event)"
+            (editorCancel)="editing.set(null)"
+          />
+        }
+        @default {
+          <iconclass-lookup-browser
+            class="browser"
+            [id]="id()"
+            [type]="m === 'Key' ? 'Key' : 'Notation'"
+            [language]="language()"
+            [sort]="sort()"
+            [expandRefs]="expandRefs()"
+            [wikidata]="wikidata()"
+            [pageSize]="pageSize()"
+            [debounceMs]="debounceMs()"
+            [disabled]="busy()"
+            (entryPick)="onPick($event)"
+          />
+        }
+      }
+    </div>
+  }
+</section>

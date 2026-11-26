@@ -1,0 +1,50 @@
+services:
+  # PostgreSQL
+  iconclass-pgsql:
+    image: postgres
+    container_name: iconclass-pgsql
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=postgres
+    ports:
+      - 127.0.0.1:5432:5432
+    networks:
+      - iconclass-network
+
+  # Iconclass API
+  iconclass-api:
+    image: vedph2020/iconclass-api:0.0.1
+    container_name: iconclass-api
+    ports:
+      - 127.0.0.1:5299:8080
+    depends_on:
+      - iconclass-pgsql
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - ALLOWEDORIGINS__0=*
+      - CONNECTIONSTRINGS__ICONCLASS=Server=iconclass-pgsql;port=5432;Database={0};User Id=postgres;Password=postgres;Include Error Detail=True
+      # Directory for seeding iconclass data files
+      - ICONCLASS__DATADIRECTORY=/var/iconclass
+    networks:
+      - iconclass-network
+    volumes:
+      # Place iconclass data files in dump directory to auto seed database
+      - ./dump:/var/iconclass
+
+  # Shell
+  iconclass-app:
+    image: vedph2020/iconclass-shell:0.0.1
+    container_name: iconclass-app
+    ports:
+      - 127.0.0.1:4200:80
+    depends_on:
+      - iconclass-api
+    # volumes:
+    #  - ./env.js:/usr/share/nginx/html/env.js
+    networks:
+      - iconclass-network
+
+networks:
+  iconclass-network:
+    driver: bridge

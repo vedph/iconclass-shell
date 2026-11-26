@@ -1,0 +1,32 @@
+<article>
+  <h1>Iconclass Shell</h1>
+  <p>
+    This shell demonstrates the components of the Iconclass libraries, which consume the Iconclass API
+    to build and parse <a href="https://iconclass.org" rel="noopener" target="_blank">Iconclass</a>
+    identifiers in any of the imported languages.
+  </p>
+
+  <div class="cards">
+    <section class="card">
+      <h2><mat-icon aria-hidden="true">construction</mat-icon> Builder</h2>
+      <p>
+        Build an identifier step by step: pick a root class, then look up keywords and keys in the current
+        context, and fill placeholders with names.
+      </p>
+      <a mat-flat-button routerLink="/demo/builder">open the builder</a>
+    </section>
+    <section class="card">
+      <h2><mat-icon aria-hidden="true">account_tree</mat-icon> Parser</h2>
+      <p>Parse any identifier, single or compound, into its segments with their labels.</p>
+      <a mat-flat-button routerLink="/demo/parser">open the parser</a>
+    </section>
+  </div>
+
+  <h2>Libraries</h2>
+  <ul>
+    <li><code>&#64;myrmidon/iconclass-api</code>: models, API service and notation helpers.</li>
+    <li><code>&#64;myrmidon/iconclass-ui</code>: shared components (segment list, language picker, notation view).</li>
+    <li><code>&#64;myrmidon/iconclass-parser</code>: the parser component.</li>
+    <li><code>&#64;myrmidon/iconclass-builder</code>: the builder component, with its lookup browser and name editor.</li>
+  </ul>
+</article>
